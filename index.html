@@ -225,6 +225,7 @@ function todoList(){
   const L=[],all=allEmpl(),objs=Object.values(S.obj).flat();
   const an=allAnom().filter(a=>a.statut==='ouverte').length;if(an)L.push({n:an,t:'anomalie(s) à traiter',v:'anom',p:{},c:'bad'});
   const cl=allAnom().filter(a=>a.statut==='ouverte'&&a.a_confirmer).length;
+  if(cl)L.push({n:cl,t:'signalement(s) de voyageurs à vérifier (casse)',v:'anom',p:{},c:'bad'});
   if(canEdit){
     for(const g of S.gites){const es=S.empl[g.id]||[];
       const av=es.filter(e=>e.scan==='a_valider'||e.scan==='erreur').length;if(av)L.push({n:av,t:`emplacement(s) à valider · ${g.nom}`,v:'val',p:{g:g.id},c:'warn'});
@@ -604,7 +605,7 @@ function anomCard(a){
     else if(o&&a.type!=='Déplacé'&&n>0)acts+=`<button class="btn sm" data-a="resolve" data-id="${a.id}" data-m="minus">Retirer ${n} de l'inventaire</button>`;
     acts+=`<button class="btn sm" data-a="resolve" data-id="${a.id}" data-m="ignore">Ignorer</button>`;
   }
-  return `<div class="anom"><div class="row"><b class="grow">${esc(a.objet_nom||'—')} · ${esc(a.type)}${n?' · '+n:''} ${a.source==='client'?'<span class="chip-s">client</span>':''}${a.a_confirmer?' <span class="chip-s warn-s">à confirmer</span>':''}${a._pending?' <span class="chip-s warn-s">en attente d\'envoi</span>':''}</b>${a.photo?`<img class="thumb" src="${photoUrl(a.photo)}" data-a="zoom" data-id="${a.photo}" alt="">`:''}</div>
+  return `<div class="anom"><div class="row"><b class="grow">${esc(a.objet_nom||'—')} · ${esc(a.type)}${n?' · '+n:''} ${a.source==='client'?`<span class="chip-s">${a.canal==='appli_voyageur'?'voyageur · appli':'client'}</span>`:''}${a.a_confirmer?' <span class="chip-s warn-s">à confirmer</span>':''}${a._pending?' <span class="chip-s warn-s">en attente d\'envoi</span>':''}</b>${a.photo?`<img class="thumb" src="${photoUrl(a.photo)}" data-a="zoom" data-id="${a.photo}" alt="">`:''}</div>
    <div class="small muted">${esc(G(a.gite_id)?.nom||'')} · ${esc(P(a.piece_id)?.nom||'')} · ${e?esc(emplPath(e))+' · ':''}${fmtDate(a.cree_le)}${o?` · inventaire : ${o.quantite}`:''}</div>
    ${a.commentaire?`<p class="small">${esc(a.commentaire)}</p>`:''}${acts?`<div class="row">${acts}</div>`:''}</div>`;
 }
