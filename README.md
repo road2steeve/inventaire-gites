@@ -25,3 +25,8 @@ Claude lit les photos, compte les objets, puis écrit `scan = 'a_valider'` et `p
 
 1. Supabase → Authentication → Users → Add user → Create new user (cocher « Auto Confirm User »).
 2. Ajouter son e-mail dans `public.inv_membres` avec son rôle.
+
+## Hébergement
+
+- GitHub Pages : https://road2steeve.github.io/inventaire-gites/ (à garder actif)
+- Cloudflare Pages : https://inventaire-gites.pages.dev/ (branche de production : main)
