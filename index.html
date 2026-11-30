@@ -75,7 +75,7 @@ input,select,textarea{font:inherit;color:var(--ink);background:var(--card);borde
 .qr{background:#fff;padding:8px;border-radius:10px;display:inline-block;line-height:0}.qr svg{width:180px;height:180px}
 .poster{text-align:center}.shopi{display:flex;gap:10px;align-items:flex-start}.shopi img{width:72px;height:72px;border-radius:10px;object-fit:cover}
 .photos.sm img{height:92px}.othumb.lieu{outline:2px solid var(--g);outline-offset:-2px}.othumb{width:40px;height:40px;border-radius:6px;object-fit:cover;flex:0 0 40px;cursor:zoom-in}.ocam{width:40px;height:40px;border:1px dashed var(--bd);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--mu);cursor:pointer;flex:0 0 40px}.loc{font-size:13px;color:var(--g)}.cap{display:block;font-size:11px;color:var(--mu);max-width:140px}
-.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 14px}.tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 6px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.tile b{font-size:24px}.todo b.bad{color:var(--r)}.todo b.warn{color:var(--o)}.todo{border-bottom:1px solid var(--bd);padding:10px 0;background:none}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 14px}.tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 6px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}.tile b{font-size:24px}.todo b.bad{color:var(--r)}.todo b.warn{color:var(--o)}.todo{border-bottom:1px solid var(--bd);padding:10px 0;background:none}.todo>span:first-child{display:flex;align-items:center;gap:10px;min-width:0}.todo>span:first-child>b{flex:0 0 auto;min-width:40px;text-align:center}
 .kpi{display:flex;gap:8px;margin:8px 14px}.kpi div{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center}.kpi b{display:block;font-size:18px}.kpi span{font-size:12px;color:var(--mu)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -223,7 +223,7 @@ function statusBar(){
 /* ---------- HOME ---------- */
 function todoList(){
   const L=[],all=allEmpl(),objs=Object.values(S.obj).flat();
-  const an=allAnom().filter(a=>a.statut==='ouverte').length;if(an)L.push({n:an,t:'anomalie(s) à traiter',v:'anom',p:{},c:'bad'});
+  const an=allAnom().filter(a=>a.statut==='ouverte'&&!a.a_confirmer).length;if(an)L.push({n:an,t:'anomalie(s) à traiter',v:'anom',p:{},c:'bad'});
   const cl=allAnom().filter(a=>a.statut==='ouverte'&&a.a_confirmer).length;
   if(cl)L.push({n:cl,t:'signalement(s) de voyageurs à vérifier (casse)',v:'anom',p:{},c:'bad'});
   if(canEdit){
@@ -251,7 +251,7 @@ function vHome(){
     const nb=objs.reduce((s,o)=>s+(+o.quantite||0),0);
     const last=allCtrl().find(c=>c.gite_id===g.id&&c.statut==='termine'),enc=allCtrl().find(c=>c.gite_id===g.id&&c.statut==='en_cours');
     h+=`<section class="card gite"><div class="row"><h2 class="grow">${esc(g.nom)}</h2>${canEdit?`<button class="mini" data-a="giteMenu" data-g="${g.id}" aria-label="Options du gîte">⋯</button>`:''}</div>
-      <p class="muted small">${nb} objets · ${(S.empl[g.id]||[]).length} emplacements · dernier contrôle : ${last?fmtDate(last.fin)+(last.nb_anomalies?` (${last.nb_anomalies} anomalie(s))`:' (conforme)'):'aucun'}</p>
+      <p class="muted small">${nb} objet${nb>1?'s':''} · ${(S.empl[g.id]||[]).length} emplacement${(S.empl[g.id]||[]).length>1?'s':''} · dernier contrôle : ${last?fmtDate(last.fin)+(last.nb_anomalies?` (${last.nb_anomalies} anomalie(s))`:' (conforme)'):'aucun'}</p>
       <div class="row">${canWrite?`<button class="btn primary big" data-a="ctrlStart" data-g="${g.id}">${enc?'Reprendre le contrôle':'Contrôler'}</button>`:''}<button class="btn big" data-a="go" data-v="inv" data-p="${j({g:g.id})}">Inventaire</button></div>
       ${canEdit?`<div class="row"><button class="btn sm" data-a="go" data-v="scan" data-p="${j({g:g.id})}">📷 Ajouter des photos</button><button class="btn sm" data-a="go" data-v="qr" data-p="${j({g:g.id})}">QR clients</button></div>`:''}
     </section>`;
@@ -274,7 +274,7 @@ function giteSheet(g){return `<form class="sheet" data-f="giteEdit" data-g="${g.
   <input id="delConfirm" placeholder="Tape le nom du gîte pour confirmer" autocomplete="off">
   <button type="button" class="btn danger wide" style="margin-top:6px" data-a="delGite" data-g="${g.id}">Supprimer définitivement</button></form>`}
 function vAide(){return hdr('Aide','home')+`<div class="card"><h2>Comment ça marche</h2>
-  <p><b>1. Inventaire (une fois).</b> Gîte → 📷 Ajouter des photos → pièce → + Emplacement → photos → Emplacement suivant. L'IA compte, puis on vérifie dans « À valider ».</p>
+  <p><b>1. Inventaire (une fois).</b> Gîte → 📷 Ajouter des photos → pièce → + Emplacement → photos → Emplacement suivant. Sacha lance ensuite l'analyse IA depuis Claude (jamais toute seule), puis on vérifie dans « À valider ».</p>
   <p><b>2. Contrôle (après chaque départ).</b> Gîte → Contrôler → Contrôle rapide. Compare avec la photo : <b>Tout est OK</b>, ou touche l'objet qui pose problème.</p>
   <p><b>3. Anomalies.</b> Tout ce qui est signalé arrive dans Anomalies. On règle, on retire de l'inventaire ou on ignore.</p>
   <p><b>4. Stock & courses.</b> Papier toilette, café, sacs… Quand un article passe sous le minimum, il va dans « À racheter ». Commander → Reçu remet le stock à jour.</p>
@@ -320,7 +320,7 @@ function vScan(){
   let h=hdr('Scan — '+g.nom,'home')+statusBar();
   const rf=orderedEmpl(g.id).filter(e=>e.scan==='a_refaire');
   if(rf.length)h+=`<div class="warn"><b>Photos à refaire :</b>${rf.map(e=>`<div class="row"><span class="grow">${esc(P(e.piece_id)?.nom||'')} · ${esc(emplPath(e))}${e.refaire_motif?' — '+esc(e.refaire_motif):''}</span><button class="btn sm" data-a="go" data-v="cap" data-p="${j({e:e.id})}">Refaire</button></div>`).join('')}</div>`;
-  h+=`<p class="pad small muted">Choisis une pièce, puis : + Emplacement → photos → Suivant. L'IA analyse en arrière-plan. Tu valides ensuite dans « À valider ».</p>`;
+  h+=`<p class="pad small muted">Choisis une pièce, puis : + Emplacement → photos → Suivant. L'analyse IA se lance ensuite depuis Claude (Sacha), jamais toute seule. Tu valides ensuite dans « À valider ».</p>`;
   for(const p of piecesOf(g.id)){
     const es=emplOfPiece(p.id),ok=es.filter(e=>e.scan==='valide').length;
     h+=`<button class="item" data-a="go" data-v="scanP" data-p="${j({g:g.id,p:p.id})}"><span>${esc(p.nom)}</span><span class="muted small">${es.filter(e=>e.scan==='a_refaire').length?'<span class="chip-s bad-s">à refaire</span> ':''}${es.length} empl. · ${ok} validé(s) ›</span></button>`;
