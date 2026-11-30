@@ -1,6 +1,6 @@
 # Inventaire des gîtes
 
-Appli web (une seule page) pour l'inventaire, les contrôles, le stock et la boutique déco des gîtes du Rempart.
+Appli web (une seule page) pour l'inventaire, les contrôles, le stock et la boutique déco des gîtes des Remparts.
 
 - Hébergement : GitHub Pages (ce dépôt).
 - Données : Supabase, projet « gites ». Table `public.inv_docs` (`col`, `id`, `data` jsonb). Photos dans le bucket privé `inventaire`.
