@@ -10,10 +10,19 @@ Appli web (une seule page) pour l'inventaire, les contrôles, le stock et la bou
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | L'appli (reprise de l'artifact Claude, presque sans changement). |
+| `index.html` | La page : styles et règles de sécurité (Content-Security-Policy). |
+| `app.js` | Le code de l'appli (sorti de `index.html` le 22/12/2026, sans autre changement). |
 | `inv-supa.js` | Le pont vers Supabase : connexion, données en direct, photos, téléchargements. Il remplace `claude.use(...)` de l'artifact. |
 | `vendor/supabase-2.110.0.js` | Bibliothèque Supabase (copie locale, version fixe). |
+| `vendor/jspdf-4.2.1.umd.min.js` | Création du PDF (copie locale, chargée au clic seulement). |
+| `_headers` | En-têtes de sécurité (lus par Cloudflare Pages). |
 | `qrcode.js` | Génération des QR codes. |
+
+## Sécurité
+
+- La page n'accepte que les scripts de ce dépôt : pas de `<script>` écrit dans `index.html`, pas de `onclick="…"`, pas de bibliothèque chargée d'un autre site.
+- Texte venant de la base : toujours `esc(...)` avant de l'écrire dans la page.
+- Après un changement de `app.js` ou `inv-supa.js`, augmenter le numéro `?v=` dans `index.html`.
 
 ## Analyse IA
 
