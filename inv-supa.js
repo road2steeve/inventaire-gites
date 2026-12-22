@@ -72,6 +72,18 @@
   let loaded = false, loading = null;
   const C = n => { if (!store.has(n)) store.set(n, new Map()); return store.get(n); };
 
+  /* Données reçues : les nombres restent des nombres et les identifiants des identifiants. L'appli les écrit tels quels
+     dans la page : ils doivent donc être sûrs. */
+  const NOMBRES = new Set(['quantite', 'quantite_attendue', 'min', 'max', 'prix', 'prix_achat', 'stock', 'seuil', 'cmd', 'qte', 'ordre', 'nb_anomalies', 'non_verifies', 'delta']);
+  const IDENTIFIANTS = /(^|_)(id|ids|photo|photos)$|^photo_(?!.*_le$)|^photos_anciennes$/;
+  const idPropre = v => typeof v === 'string' ? v.replace(/[^\w.:-]/g, '') : v;
+  function propre(v, cle) {
+    if (Array.isArray(v)) return v.map(x => propre(x, cle));
+    if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) if (k !== '__proto__') o[k] = propre(v[k], k); return o; }
+    if (NOMBRES.has(cle)) return v == null || v === '' || typeof v === 'number' ? v : (Number.isFinite(+v) ? +v : 0);
+    return IDENTIFIANTS.test(cle || '') ? idPropre(v) : v;
+  }
+
   async function loadAll() {
     const all = [];
     for (let from = 0; ; from += 1000) {
@@ -81,7 +93,7 @@
       if (data.length < 1000) break;
     }
     store.clear();
-    for (const r of all) C(r.col).set(r.id, r.data || {});
+    for (const r of all) C(r.col).set(idPropre(r.id), propre(r.data || {}));
     loaded = true;
     emitAll();
   }
@@ -117,7 +129,7 @@
     if (chan) return;
     chan = sb.channel('inv_docs').on('postgres_changes', { event: '*', schema: 'public', table: 'inv_docs' }, p => {
       if (p.eventType === 'DELETE') { const o = p.old || {}; if (o.col && o.id) { C(o.col).delete(o.id); emit(o.col); } else { loading = null; ensureLoaded(); } return; }
-      const r = p.new; if (r && r.col) { C(r.col).set(r.id, r.data || {}); emit(r.col); }
+      const r = p.new; if (r && r.col) { C(r.col).set(idPropre(r.id), propre(r.data || {})); emit(r.col); }
     }).subscribe(st => { if (st === 'SUBSCRIBED' && loaded) { loading = null; ensureLoaded(); } });
   }
   // Retour au premier plan ou du réseau : on recharge tout (au cas où un événement a été manqué).

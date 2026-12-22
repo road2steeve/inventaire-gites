@@ -1,0 +1,11 @@
+# En-têtes de sécurité (Cloudflare Pages). GitHub Pages ignore ce fichier.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  Permissions-Policy: geolocation=(), microphone=(), payment=(), usb=()
+  X-Robots-Tag: noindex, nofollow
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable
